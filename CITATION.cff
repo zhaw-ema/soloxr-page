@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use SoloXR, compare against it, or build on it, please cite the paper."
+title: "SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection"
+authors:
+  - family-names: Calabria
+    given-names: Matteo
+  - family-names: Lichtsteiner
+    given-names: Marvin
+  - family-names: Zhu
+    given-names: Hao
+  - family-names: Peña-Queralta
+    given-names: Jorge
+url: "https://arxiv.org/abs/2612.21978"
+preferred-citation:
+  type: article
+  title: "SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection"
+  authors:
+    - family-names: Calabria
+      given-names: Matteo
+    - family-names: Lichtsteiner
+      given-names: Marvin
+    - family-names: Zhu
+      given-names: Hao
+    - family-names: Peña-Queralta
+      given-names: Jorge
+  journal: "arXiv preprint arXiv:2612.21978"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.21978"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.21978"
+      description: "arXiv identifier"

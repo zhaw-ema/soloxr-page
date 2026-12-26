@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection</title>
+<meta name="description" content="SoloXR lets one operator collect demonstrations on a Unitree G1 humanoid from an XR headset: teleoperation commands from the headset, collision-aware resets to a fixed ready pose, and everything running on the robot's onboard computer, with the headset as the only other device.">
+<meta property="og:title" content="SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection">
+<meta property="og:description" content="One operator instead of two: 2.1× faster and with 4.3× less person-time per successful episode than Unitree's XR-Teleoperate, 3.3× less storage, and collision-free resets in all 900 real-world episodes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zhaw-ema.github.io/soloxr-page/">
+<meta property="og:image" content="https://zhaw-ema.github.io/soloxr-page/media/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://zhaw-ema.github.io/soloxr-page/">
+<!-- Citation metadata, read by Google Scholar, Zotero and other reference managers -->
+<meta name="citation_title" content="SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection">
+<meta name="citation_author" content="Calabria, Matteo">
+<meta name="citation_author" content="Lichtsteiner, Marvin">
+<meta name="citation_author" content="Zhu, Hao">
+<meta name="citation_author" content="Peña-Queralta, Jorge">
+<meta name="citation_publication_date" content="2026">
+<meta name="citation_arxiv_id" content="2612.21978">
+<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.21978">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.21978">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "ScholarlyArticle",
+ "headline": "SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection",
+ "name": "SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection",
+ "abstract": "Extended reality (XR) headsets offer a reusable interface for teleoperating high-DoF bimanual and humanoid robots, yet turning live teleoperation into scalable real-world data collection remains a workflow bottleneck. Existing XR setups often need a second operator at a keyboard to start and save episodes and to reset the scene, while the operator wearing the headset must teleoperate the arms back inside every episode, which lengthens episodes and risks collisions with the workspace. We present SoloXR, an open-source, onboard XR data-collection pipeline that combines headset-native episode commands (controllers and head gestures), direct-view relative wrists, and collision-aware resets to a fixed ready pose, all built as modular components that are robot- and framework-agnostic by design. Compared against Unitree's own open-source teleoperation system on a bimanual gripper task with the Unitree G1, our pipeline cuts session time per successful episode from 45.7 to 21.5 s with one active operator instead of two (4.3x less person-time) and reduces onboard storage per successful episode from 295 to 90 MB. The collision-aware resets avoid the table in all 900 episodes, whereas unchecked moves could hit it. With only low-level teleoperation and retargeting changed, the same pipeline transfers to five-finger dexterous hands with hand tracking (about 37 s per saved episode), and takes a new gripper task from first demonstration to a trained policy deployed on hardware in less than 3 hours.",
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Matteo Calabria",
+   "url": "https://matteocalabria.com/",
+   "affiliation": {
+    "@type": "Organization",
+    "name": "Centre for Artificial Intelligence (CAI), ZHAW, Switzerland"
+   }
+  },
+  {
+   "@type": "Person",
+   "name": "Marvin Lichtsteiner",
+   "affiliation": {
+    "@type": "Organization",
+    "name": "SteelcoBelimed AG, Switzerland"
+   }
+  },
+  {
+   "@type": "Person",
+   "name": "Hao Zhu",
+   "affiliation": {
+    "@type": "Organization",
+    "name": "Centre for Artificial Intelligence (CAI), ZHAW, Switzerland"
+   }
+  },
+  {
+   "@type": "Person",
+   "name": "Jorge Peña-Queralta",
+   "url": "https://jopequ.github.io/",
+   "affiliation": {
+    "@type": "Organization",
+    "name": "Centre for Artificial Intelligence (CAI), ZHAW, Switzerland"
+   }
+  }
+ ],
+ "datePublished": "2026",
+ "sameAs": "https://arxiv.org/abs/2612.21978",
+ "identifier": {
+  "@type": "PropertyValue",
+  "propertyID": "arXiv",
+  "value": "2612.21978"
+ },
+ "keywords": [
+  "XR teleoperation",
+  "humanoid robots",
+  "robot data collection",
+  "imitation learning",
+  "Unitree G1",
+  "collision-aware reset",
+  "Apple Vision Pro",
+  "PICO 4 Ultra"
+ ],
+ "funder": {
+  "@type": "Organization",
+  "name": "Innosuisse"
+ }
+}
+</script>
+<meta name="theme-color" content="#fdfdfd">
+<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Theme before first paint: the reader's last choice, else the system setting.
+  document.documentElement.dataset.theme = localStorage.getItem('theme')
+    || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><span class="x">SoloXR</span></a>
+    <nav>
+      <a class="hide-sm" href="#time">Time</a>
+      <a class="hide-sm" href="#resets">Resets</a>
+      <a class="hide-sm" href="#policies">Policies</a>
+      <a href="#bibtex">BibTeX</a>
+      <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 1a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+    </nav>
+  </header>
+
+  <section class="title">
+    <h1><span class="name">Solo<span class="x">XR</span></span><span class="full">Streamlined XR Teleoperation for Humanoid Data Collection</span></h1>
+    <p class="authors">
+      <span><a href="https://matteocalabria.com/">Matteo Calabria</a><sup>1</sup>,</span>
+      <span>Marvin Lichtsteiner<sup>2</sup>,</span>
+      <span>Hao Zhu<sup>1</sup>,</span>
+      <span><a href="https://jopequ.github.io/">Jorge Peña-Queralta</a><sup>1</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup> Centre for Artificial Intelligence (CAI), ZHAW, Switzerland</span>&ensp;
+      <span><sup>2</sup> SteelcoBelimed AG, Switzerland</span>
+    </p>
+    <!-- When the repository is public, replace the coming-soon span with a link: <a class="pill" href="https://github.com/zhaw-ema/soloxr">, the same svg, Code</a> -->
+    <div class="links">
+      <a class="pill" href="https://arxiv.org/abs/2612.21978" aria-label="Paper on arXiv"><svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M 48 32 C 21.500027 32 0 53.500027 0 80 L 0 432 C 0 458.49997 21.500027 480 48 480 L 400 480 C 426.49997 480 448 458.49997 448 432 L 448 80 C 448 53.500027 426.49997 32 400 32 L 48 32 z M 119.65039 96.003906 C 125.28756 96.137972 130.62109 102.61523 130.62109 102.61523 L 220.51758 188.85547 L 285.72461 129.72852 L 285.84766 129.61719 L 285.97852 129.50977 C 289.14377 126.40068 293.32537 124.54049 297.75391 124.26953 L 297.75781 124.25781 C 298.44106 124.25881 299.12356 124.30403 299.80078 124.39453 C 306.35934 125.95563 311.92292 130.27688 315.05664 136.24609 C 317.64859 142.62383 315.2443 147.65458 310.2168 154.18555 L 310.15039 154.27539 L 310.07617 154.36133 L 253.82031 220.80469 L 270.11523 236.43555 C 281.14298 246.51325 281.08425 263.90174 269.98828 273.9043 L 255.10938 287.73828 L 338.19531 387.75 C 342.1008 391.80004 343.677 397.55913 342.37695 403.0332 C 340.75484 408.86672 336.2853 413.47986 330.50586 415.28516 C 328.97205 415.75521 327.37765 415.996 325.77344 416 C 321.33377 415.92934 317.08527 414.17362 313.89062 411.08984 L 219.31445 321.01953 L 157.94531 378.07617 C 155.54021 381.06395 151.94176 382.8419 148.10742 382.9375 C 142.12088 382.9965 136.70232 379.40351 134.42383 373.86719 C 132.18619 368.49175 134.66583 361.00412 138.67188 356.73633 L 190.26953 293.35938 L 171.77734 275.74609 C 159.33149 263.30343 159.90594 245.34868 173.28711 231.9707 L 189.16992 217.10742 C 189.16992 217.10742 117.40064 130.92467 110.3457 120.54492 C 105.52888 113.64687 103.95229 109.94978 106.14844 104.67969 C 108.4562 99.302919 113.80085 95.868679 119.65039 96.003906 z M 297.75391 129.04492 L 297.75391 129.05859 C 294.40621 129.36416 291.27986 130.8604 288.94141 133.27539 L 223.98633 192.18164 L 250.36133 217.48438 L 306.41992 151.26562 C 311.61979 144.50803 312.06639 141.61313 310.61719 138.05078 C 308.14154 133.68067 304.02792 130.47409 299.18555 129.14062 C 298.71138 129.07843 298.23215 129.04692 297.75391 129.04492 z M 192.43555 220.59766 L 176.54883 235.46289 C 165.67347 246.33825 163.98401 261.18519 175.15625 272.35742 L 317.18945 407.64258 C 319.49582 409.87355 322.55769 411.15477 325.76562 411.23047 C 326.89686 411.22878 328.02077 411.05873 329.10156 410.72461 C 333.35216 409.38528 336.62637 405.97076 337.78711 401.66797 C 338.97453 397.73533 337.23199 394.24478 334.44531 390.75586 L 192.43555 220.59766 z "/></svg>Paper</a>
+      <span class="pill soon" aria-disabled="true" aria-label="Code on GitHub: coming soon"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>coming soon</span>
+      <a class="pill" href="#bibtex"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.5 2.5h9v9h-9zM5 5.5h4M5 8h2.5"/></svg>BibTeX</a>
+    </div>
+  </section>
+
+  <figure class="hero">
+    <div class="frame" style="--ar:16/9">
+      <video src="media/hero.mp4" poster="media/hero.jpg" width="1600" height="900" muted loop playsinline preload="metadata" data-autoplay aria-label="An operator wearing an Apple Vision Pro moves his hands; next to him a Unitree G1 with five-finger hands places a green and an orange block in a blue box."></video>
+    </div>
+    <figcaption><b>One operator, hand tracking on an Apple Vision Pro.</b> The hand robot places two blocks in the box. <span class="speed">Real time</span></figcaption>
+  </figure>
+
+  <section class="lead">
+    <p>Recording demonstrations on a humanoid with an XR headset usually needs two operators. With XR-Teleoperate, Unitree's stock teleoperation software, a second operator at a keyboard starts and saves every episode and resets the scene, while the operator in the headset keeps control of the arms. <b class="x">SoloXR</b> puts the teleoperation commands in the headset: controller buttons, or head gestures when both hands are tracked. After every episode, it plans the arms back to a fixed ready pose around obstacles. Teleoperation, reset planning, and recording all run on the robot's onboard computer, so the headset, connected over Wi-Fi, is the only other device the operator needs.</p>
+  </section>
+
+  <!-- ============================== Time ============================== -->
+  <section class="block" id="time">
+    <h2>Where the time goes</h2>
+    <p class="intro">The same gripper robot, operator and task: tweezers from the table into a basket. On the left, XR-Teleoperate, with a second operator at the keyboard; on the right, <span class="x">SoloXR</span>, with the operator alone. Both robots replay the recorded joint angles and gripper openings; the tweezers follow the gripper from the recorded grasp to the release.</p>
+
+    <figure class="snippet" data-sim="sessions">
+      <div class="stage">
+        <div class="hud top">
+          <span class="group" role="group" aria-label="What to replay">
+            <button type="button" data-span="cycle" aria-pressed="true">One episode</button>
+            <button type="button" data-span="session" aria-pressed="false">Whole session</button>
+          </span>
+        </div>
+        <div class="frame sim" style="--ar:16/8">
+          <img class="poster" src="media/sim-sessions.jpg" alt="Two simulated G1 humanoids with grippers at identical tables, replaying the two recording sessions." loading="lazy" onerror="this.remove()">
+          <span class="tag" data-station="stock"><b>XR-Teleoperate</b><span></span></span>
+          <span class="tag ours" data-station="soloxr"><b>SoloXR</b><span></span></span>
+          <button class="view" type="button" aria-label="Reset the camera"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 7a4.5 4.5 0 1 0 1.3-3.2"/><path d="M2.5 1.8v2.4h2.4"/></svg></button>
+        </div>
+        <div class="hud">
+          <span class="group">
+            <button type="button" data-act="play">Pause</button>
+            <button type="button" data-act="restart">Restart</button>
+            <span class="clock" data-clock>0:00</span>
+          </span>
+          <span class="group" role="group" aria-label="Replay speed">
+            <button type="button" data-speed="1" aria-pressed="false">1×</button>
+            <button type="button" data-speed="4" aria-pressed="true">4×</button>
+            <button type="button" data-speed="16" aria-pressed="false">16×</button>
+          </span>
+        </div>
+      </div>
+      <div class="race-rows">
+        <div class="race-row stock"><div class="who"><b>XR-Teleoperate</b>two operators</div><div class="track" data-row="stock"></div><div class="count" data-row="stock"><b>0</b>successful</div></div>
+        <div class="race-row ours"><div class="who"><b>SoloXR</b>one operator</div><div class="track" data-row="soloxr"></div><div class="count" data-row="soloxr"><b>0</b>successful</div></div>
+      </div>
+      <p class="legend">
+        <span data-phase="approach"><i class="sw approach"></i>before the grasp</span>
+        <span data-phase="carry"><i class="sw carry"></i>grasp to release</span>
+        <span data-phase="after"><i class="sw after"></i>after the release</span>
+        <span data-phase="reset"><i class="sw reset"></i>planned reset</span>
+        <span data-phase="failed"><i class="sw failed"></i>failed episode</span>
+        <span><i class="sw gap"></i>scene reset</span>
+      </p>
+      <figcaption data-span="cycle"><b>A typical episode from each session.</b> XR-Teleoperate takes 42&nbsp;s from the start of this episode to the start of the next. In the same time, <span class="x">SoloXR</span> records two episodes. Click a timeline to jump there. Drag the view to turn it.</figcaption>
+      <figcaption data-span="session" hidden><b>Both whole sessions, started at the same time.</b> XR-Teleoperate took 7.6&nbsp;min for its 11 episodes, and <span class="x">SoloXR</span> took 3.9&nbsp;min for its first 11. Click a timeline to jump there. Drag the view to turn it.</figcaption>
+    </figure>
+
+    <div class="split">
+      <figure class="chart" data-chart="bars" data-focus-target='[data-sim="sessions"]'>
+        <figcaption class="chart-title">Median time per episode, by phase</figcaption>
+        <table class="chart-data" data-unit="s" data-max="15" data-step="5">
+          <thead><tr><th>Phase</th><th data-series="stock">XR-Teleoperate</th><th data-series="soloxr">SoloXR</th></tr></thead>
+          <tbody>
+            <tr data-phase="approach"><th>Before the grasp</th><td data-v="12.2">12.2 s</td><td data-v="6.4">6.4 s</td></tr>
+            <tr data-phase="carry"><th>Grasp to release</th><td data-v="5.2">5.2 s</td><td data-v="3.7">3.7 s</td></tr>
+            <tr data-phase="after"><th>After the release</th><td data-v="11.9">11.9 s</td><td data-v="2.3">2.3 s</td></tr>
+          </tbody>
+        </table>
+      </figure>
+      <div class="aside">
+        <p><b>Most of the difference lies before the grasp and after the release.</b> With XR-Teleoperate, each episode starts wherever the arms were left and ends after the operator steers them back. With <span class="x">SoloXR</span>, the operator saves about 2&nbsp;s after the release, and the planned reset returns the arms to the ready pose.</p>
+        <p>Over a whole session, scene resets included, a successful episode takes 45.7&nbsp;s with XR-Teleoperate and 21.5&nbsp;s with <span class="x">SoloXR</span>. With two operators, each successful XR-Teleoperate episode costs 91.5&nbsp;s of operator time, 4.3&times; as much.</p>
+      </div>
+    </div>
+
+    <aside class="callout">
+      <p><b>Less to cut before training.</b> An XR-Teleoperate episode runs until the second operator saves it, so it keeps the operator in the headset steering the arms back after the release, a tail that has to be cut out before training. Its episodes are 2.6&times; longer than <span class="x">SoloXR</span>'s and take 295&nbsp;MB per successful episode against 90&nbsp;MB, and failed ones stay on disk unmarked. With <span class="x">SoloXR</span>, the operator flags a failed episode from the headset as soon as it fails, and <span class="x">SoloXR</span> moves the flagged episode to a separate folder.</p>
+    </aside>
+  </section>
+
+  <!-- ============================== Resets ============================== -->
+  <section class="block" id="resets">
+    <h2>Why the reset is planned</h2>
+    <p class="intro">The G1 stands close to the table so that it can reach the objects on it. In the resting pose its hands hang below the tabletop, and to work they have to be above it. Moving every joint straight from one pose to the other takes the hands through the table. At every launch, XR-Teleoperate moves the arms straight from the resting pose to its default start pose, at up to 30&nbsp;rad/s. <span class="x">SoloXR</span>'s planner takes a model of the obstacles around the robot, here the table, and routes every automatic move around them: to the ready pose after each episode, and to the resting pose when the session ends.</p>
+
+    <figure class="snippet" data-sim="reset">
+      <div class="stage">
+        <div class="hud top">
+          <span class="group" role="group" aria-label="Which move">
+            <button type="button" data-case="launch" aria-pressed="true">At launch</button>
+            <button type="button" data-case="episode" aria-pressed="false">After an episode</button>
+          </span>
+        </div>
+        <div class="frame sim" style="--ar:16/7">
+          <img class="poster" src="media/sim-reset.jpg" alt="Two simulated G1 humanoids at identical tables; the left one moves its gripper through the tabletop, which turns red." loading="lazy" onerror="this.remove()">
+          <span class="tag" data-station="stock"><b></b></span>
+          <span class="tag ours" data-station="soloxr"><b></b></span>
+          <button class="view" type="button" aria-label="Reset the camera"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 7a4.5 4.5 0 1 0 1.3-3.2"/><path d="M2.5 1.8v2.4h2.4"/></svg></button>
+        </div>
+        <div class="hud center">
+          <span class="group" data-show="episode" hidden>
+            <button type="button" data-pose="next">Another recorded episode</button>
+          </span>
+        </div>
+      </div>
+      <div class="readouts">
+        <div class="readout" data-row="stock"><b></b><span data-low></span></div>
+        <div class="readout ours" data-row="soloxr"><b></b><span data-low></span></div>
+      </div>
+      <figcaption>
+        <p data-show="launch"><b>The first move of a session.</b> Both robots start at the resting pose. XR-Teleoperate moves every joint straight to its default start pose; <span class="x">SoloXR</span>'s planner takes the arms around the table edge to the ready pose. A tabletop turns red while an arm passes through it. Both moves are shown at 1&nbsp;rad/s.</p>
+        <p data-show="episode" hidden><b>From where an episode ended back to the resting pose</b>, as when a session ends: a straight move on the left, <span class="x">SoloXR</span>'s planned route on the right. XR-Teleoperate itself makes no move here: when it exits, it lets go of the arms above the tabletop. From the end of each of the 301 gripper episodes recorded at a table, the straight move goes through the tabletop and the planned route stays clear of it. The button steps through these episodes, saved ones first, starting with the one whose straight move spends longest inside the tabletop. Both moves are shown at 1&nbsp;rad/s.</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================== Policies ============================== -->
+  <section class="block" id="policies">
+    <h2>From recordings to policies</h2>
+    <p class="intro">Episodes from both end effectors trained working ACT policies within one afternoon. Deployment reuses the planned moves, so the robot also resets itself between rollouts.</p>
+
+    <figure class="chart" data-chart="stack">
+      <figcaption class="chart-title">From the first recorded episode to the first successful rollout</figcaption>
+      <table class="chart-data" data-unit="h" data-max="5" data-step="1">
+        <thead><tr><th>Robot</th><th data-part="record">Recording</th><th data-part="rest">Conversion, training and deployment</th><th data-total>First successful rollout</th></tr></thead>
+        <tbody>
+          <tr><th>Gripper robot<span>101 episodes</span></th><td data-v="0.6">36 min</td><td data-v="2.3">2.3 h</td><td data-v="2.9">2.9 h</td></tr>
+          <tr><th>Hand robot<span>105 episodes</span></th><td data-v="1.0">61 min</td><td data-v="3.4">3.4 h</td><td data-v="4.4">4.4 h</td></tr>
+        </tbody>
+      </table>
+    </figure>
+
+    <div class="videos">
+      <figure>
+        <div class="frame" style="--ar:1600/1000"><video src="media/policy-grippers.mp4" poster="media/policy-grippers.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="The gripper robot picks the tweezers from the table and places them in the basket, with its head and wrist camera views."></video></div>
+        <figcaption><b>ACT on the gripper robot</b>, trained on the 101 episodes recorded the same day, with the head and wrist cameras it sees. <span class="speed">Real time</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame" style="--ar:1600/1000"><video src="media/policy-hands.mp4" poster="media/policy-hands.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="The hand robot picks an object from the table with its five-finger hand and places it in the basket, with its camera views."></video></div>
+        <figcaption><b>ACT on the hand robot</b>, without the finger forces: 73% success rate over 11 evaluation rollouts. <span class="speed">Real time</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame" style="--ar:1600/1000"><video src="media/policy-forces.mp4" poster="media/policy-forces.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="The hand robot grasps an object, which slips from its fingers; it grasps the object again and places it in the basket."></video></div>
+        <figcaption><b>ACT with the finger forces as extra input</b>: 62% success rate over 13 evaluation rollouts. The forces show when a grasp has failed, so the policy tries again, unlike ACT without them. Here the first grasp slips. <span class="speed">2× speed</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame" style="--ar:1600/1000"><video src="media/wall.mp4" poster="media/wall.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="Sixteen head camera views of consecutive gripper rollouts in a grid, numbered in order; each darkens when its rollout ends."></video>
+          <ol class="seq" aria-hidden="true">
+          <li class="fwd"><span>1</span></li>
+          <li class="rev"><span>2</span></li>
+          <li class="fwd"><span>3</span></li>
+          <li class="rev"><span>4</span></li>
+          <li class="fwd"><span>5</span></li>
+          <li class="rev"><span>6</span></li>
+          <li class="fwd"><span>7</span></li>
+          <li class="rev"><span>8</span></li>
+          <li class="fwd"><span>9</span></li>
+          <li class="rev"><span>10</span></li>
+          <li class="fwd"><span>11</span></li>
+          <li class="rev"><span>12</span></li>
+          <li class="fwd"><span>13</span></li>
+          <li class="rev"><span>14</span></li>
+          <li class="fwd"><span>15</span></li>
+          <li class="rev"><span>16</span></li>
+          </ol>
+        </div>
+        <figcaption><b>16 consecutive rollouts:</b> <span class="seq-key fwd">1</span> forward puts the tweezers into the basket, <span class="seq-key rev">2</span> reverse puts them back, so each sets up the next. Over three days: 319 rollouts, 53 in a row with no one touching the arms. <span class="speed">2× speed</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================== BibTeX ============================== -->
+  <section class="block" id="bibtex">
+    <h2>BibTeX</h2>
+    <p class="intro">If you use <span class="x">SoloXR</span> or build on it, please cite the paper:</p>
+    <div class="bib">
+      <button class="copy" type="button">Copy</button>
+<pre tabindex="0" aria-label="BibTeX entry">@misc{calabria2026soloxr,
+  title  = {{SoloXR}: Streamlined {XR} Teleoperation for Humanoid Data Collection},
+  author = {Calabria, Matteo and Lichtsteiner, Marvin and Zhu, Hao and Pe{\~n}a-Queralta, Jorge},
+  year   = {2026},
+  eprint = {2612.21978},
+  archivePrefix = {arXiv}
+}</pre>
+    </div>
+    <p class="note ack">This work was conducted as part of "Humanoid Robots for Cleaning and Sterilization of Medical Equipment" (project no. 134.504 IP-ICT), an innovation project supported by Innosuisse.</p>
+  </section>
+
+  <footer>
+    <span><span class="x">SoloXR</span> · Centre for Artificial Intelligence, ZHAW · SteelcoBelimed AG</span>
+  </footer>
+</div>
+
+<script src="main.js" defer></script>
+<script src="charts.js" defer></script>
+<script type="module" src="sim/stage.js"></script>
+</body>
+</html>

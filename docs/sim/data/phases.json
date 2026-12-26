@@ -1,0 +1,90 @@
+{
+ "stock": {
+  "episode_0002": {
+   "grasp": 14.126,
+   "release": 19.213
+  },
+  "episode_0003": {
+   "grasp": 12.344,
+   "release": 18.381
+  },
+  "episode_0004": {
+   "grasp": 13.728,
+   "release": 19.112
+  },
+  "episode_0005": {
+   "grasp": 16.763,
+   "release": 22.32
+  },
+  "episode_0006": {
+   "grasp": 15.04,
+   "release": 20.198
+  },
+  "episode_0008": {
+   "grasp": 11.1,
+   "release": 16.274
+  },
+  "episode_0009": {
+   "grasp": 9.544,
+   "release": 14.539
+  },
+  "episode_0010": {
+   "grasp": 12.129,
+   "release": 17.186
+  },
+  "episode_0011": {
+   "grasp": 11.405,
+   "release": 16.888
+  },
+  "episode_0012": {
+   "grasp": 10.185,
+   "release": 14.727
+  }
+ },
+ "soloxr": {
+  "episode_0000": {
+   "grasp": 7.351,
+   "release": 10.692
+  },
+  "episode_0001": {
+   "grasp": 6.74,
+   "release": 12.067
+  },
+  "episode_0002": {
+   "grasp": 6.26,
+   "release": 10.522
+  },
+  "episode_0003": {
+   "grasp": 6.349,
+   "release": 10.198
+  },
+  "episode_0004": {
+   "grasp": 6.351,
+   "release": 9.73
+  },
+  "episode_0005": {
+   "grasp": 5.749,
+   "release": 9.786
+  },
+  "episode_0006": {
+   "grasp": 6.262,
+   "release": 9.465
+  },
+  "episode_0007": {
+   "grasp": 6.354,
+   "release": 9.862
+  },
+  "episode_0008": {
+   "grasp": 6.842,
+   "release": 11.135
+  },
+  "episode_0009": {
+   "grasp": 7.1,
+   "release": 10.765
+  },
+  "episode_0010": {
+   "grasp": 5.497,
+   "release": 9.123
+  }
+ }
+}

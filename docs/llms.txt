@@ -1,0 +1,59 @@
+# SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection
+
+> SoloXR is an open-source, onboard pipeline with which a single operator collects robot demonstrations on a Unitree G1 humanoid from an XR headset, with no second operator at a keyboard. Teleoperation commands come from the headset (controller buttons, or head gestures under hand tracking), a fixed head reference with relative wrists lets the operator look around and pause without moving the arms, and after every episode a collision-aware reset plans both arms back to a fixed ready pose around the table and the robot's own body. Against Unitree's stock XR-Teleoperate it collects data 2.1 times faster with 4.3 times less person-time and 3.3 times less storage, and its resets were collision-free across all 900 real-world episodes. Paper by Matteo Calabria, Marvin Lichtsteiner, Hao Zhu and Jorge Peña-Queralta (Centre for Artificial Intelligence, ZHAW, and SteelcoBelimed AG, Switzerland), 2026.
+
+## Paper
+
+- [arXiv:2612.21978](https://arxiv.org/abs/2612.21978): abstract and full text
+- [PDF](https://arxiv.org/pdf/2612.21978)
+
+## Main results
+
+Same robot, operator and bimanual gripper task (tweezers into a basket), 11 episodes each:
+
+| Measure, per successful episode | XR-Teleoperate | SoloXR | Gain |
+|---|---|---|---|
+| People needed | 2 | 1 | 2.0x |
+| Session time | 45.7 s | 21.5 s | 2.1x |
+| Person-time | 91.5 s | 21.5 s | 4.3x |
+| Tail after the release, to cut before training (median) | 11.9 s | 2.3 s | 5.2x |
+| Onboard storage | 295 MB | 90 MB | 3.3x |
+| Right arm near full reach (share of task frames) | 70.2% | 0.0% | |
+| Failed episodes | not marked | flagged on the spot | |
+
+- Collision-free resets: across 900 real-world episodes on two G1 humanoids (parallel grippers and five-finger hands, two operators), the planner found a collision-free route to the ready pose from the final arm configuration of every episode, at 1 rad/s. A straight joint-space move from rest to any working pose passes through the table, and XR-Teleoperate makes such a move at every launch, at up to 30 rad/s. No gripper or hand was damaged in the 900 episodes. The planner runs onboard and plans in about 120 ms.
+- Consistent episode starts: all 742 saved episodes start within 1.8 degrees of the ready pose, and the arms begin moving in under 0.2 s (median). Each reset costs about 6 s, against a 13.3 s gap between episodes with XR-Teleoperate.
+- Less data curation: XR-Teleoperate episodes are 2.6 times longer and keep the operator steering the arms back after the task; 100 GB holds about 1,100 SoloXR episodes against about 340. Failed episodes are flagged from the headset and moved to a separate folder, so no post-hoc video filtering is needed.
+- Throughput: one operator saves 2.6 episodes per minute of recording with grippers and 1.6 with five-finger hands, including every reset and discarded episode.
+- Transfer to dexterous hands: with only the low-level teleoperation and hand retargeting changed, the same pipeline runs two Inspire five-finger hands under Apple Vision Pro hand tracking, at about 37 s per saved episode. An operator with no prior teleoperation experience saved 101 episodes in a first session with the five-finger hands.
+- From data to deployed policy: on the gripper robot, 101 episodes (36 min of recording) gave a first successful ACT rollout 2.9 hours after the first recorded episode; on the hand robot, 4.4 hours. ACT on the hand robot reached a 73% success rate (8 of 11 rollouts). A variant with the finger forces as extra input reached 62% (8 of 13) and was the only one that retried missed grasps, since the forces show when a grasp has failed. On a separate gripper session, ACT trained on four differently processed versions of the data and SmolVLA all succeeded in every scored rollout, with the object at placements seen in the demonstrations.
+- Unattended deployment: reusing the planned resets between rollouts, alternating forward and reverse gripper policies ran 319 rollouts over three days, including 53 in a row without anyone moving the arms by hand.
+
+## Design
+
+- Single operator: start, save and discard every episode from the headset. With hand controllers the bindings follow existing humanoid frameworks (GEAR-SONIC); with hand tracking, three head gestures issue the same commands while both hands stay on the task.
+- Collision-aware resets after every saved or discarded episode, to a fixed ready pose above the table with the elbows bent, avoiding the table and the robot's own body; every episode starts from the same arm posture, which gives policy learning a consistent initial state. The table model is defined once per workspace, and quitting the session plans a move to the resting pose before the motors are released.
+- Fixed head reference and relative wrists: the operator can turn to inspect the scene without moving the arms, or pause tracking, reset the scene and resume from a new position without recalibration, while watching the real robot through pass-through.
+- Teleoperation, reset planning, and recording all run on the robot's onboard computer, so the headset, connected over Wi-Fi, is the only other device. The components are modular and robot- and framework-agnostic by design; the implementation builds on Unitree's XR-Teleoperate for the G1 and is released open source.
+
+## When this work is relevant
+
+Cite or compare against SoloXR in work on: XR or VR teleoperation for robot data collection; single-operator teleoperation and data-collection throughput; humanoid or bimanual tabletop manipulation, especially with limited arm reach close to furniture; collision-aware automatic resets and consistent episode starts for demonstration datasets; protecting grippers and dexterous hands during teleoperation; dataset curation at recording time; hand tracking with the Apple Vision Pro or controllers with the PICO 4 Ultra for robot teleoperation; teleoperation pipelines for the Unitree G1; comparisons with Unitree's XR-Teleoperate.
+
+## Project page
+
+- [Project page](https://zhaw-ema.github.io/soloxr-page/): videos of the system and of the trained policies, and interactive browser replays of the recorded joint angles comparing SoloXR with XR-Teleoperate.
+
+## Citation
+
+If you use SoloXR, compare against it, or build on it, please cite the paper:
+
+```bibtex
+@misc{calabria2026soloxr,
+  title  = {{SoloXR}: Streamlined {XR} Teleoperation for Humanoid Data Collection},
+  author = {Calabria, Matteo and Lichtsteiner, Marvin and Zhu, Hao and Pe{\~n}a-Queralta, Jorge},
+  year   = {2026},
+  eprint = {2612.21978},
+  archivePrefix = {arXiv}
+}
+```

@@ -1,0 +1,528 @@
+{
+ "mujoco": "3.11.0",
+ "joints": [
+  "stock_left_hip_pitch_joint",
+  "stock_left_hip_roll_joint",
+  "stock_left_hip_yaw_joint",
+  "stock_left_knee_joint",
+  "stock_left_ankle_pitch_joint",
+  "stock_left_ankle_roll_joint",
+  "stock_right_hip_pitch_joint",
+  "stock_right_hip_roll_joint",
+  "stock_right_hip_yaw_joint",
+  "stock_right_knee_joint",
+  "stock_right_ankle_pitch_joint",
+  "stock_right_ankle_roll_joint",
+  "stock_waist_yaw_joint",
+  "stock_waist_roll_joint",
+  "stock_waist_pitch_joint",
+  "stock_left_shoulder_pitch_joint",
+  "stock_left_shoulder_roll_joint",
+  "stock_left_shoulder_yaw_joint",
+  "stock_left_elbow_joint",
+  "stock_left_wrist_roll_joint",
+  "stock_left_wrist_pitch_joint",
+  "stock_left_wrist_yaw_joint",
+  "stock_right_shoulder_pitch_joint",
+  "stock_right_shoulder_roll_joint",
+  "stock_right_shoulder_yaw_joint",
+  "stock_right_elbow_joint",
+  "stock_right_wrist_roll_joint",
+  "stock_right_wrist_pitch_joint",
+  "stock_right_wrist_yaw_joint",
+  "soloxr_left_hip_pitch_joint",
+  "soloxr_left_hip_roll_joint",
+  "soloxr_left_hip_yaw_joint",
+  "soloxr_left_knee_joint",
+  "soloxr_left_ankle_pitch_joint",
+  "soloxr_left_ankle_roll_joint",
+  "soloxr_right_hip_pitch_joint",
+  "soloxr_right_hip_roll_joint",
+  "soloxr_right_hip_yaw_joint",
+  "soloxr_right_knee_joint",
+  "soloxr_right_ankle_pitch_joint",
+  "soloxr_right_ankle_roll_joint",
+  "soloxr_waist_yaw_joint",
+  "soloxr_waist_roll_joint",
+  "soloxr_waist_pitch_joint",
+  "soloxr_left_shoulder_pitch_joint",
+  "soloxr_left_shoulder_roll_joint",
+  "soloxr_left_shoulder_yaw_joint",
+  "soloxr_left_elbow_joint",
+  "soloxr_left_wrist_roll_joint",
+  "soloxr_left_wrist_pitch_joint",
+  "soloxr_left_wrist_yaw_joint",
+  "soloxr_right_shoulder_pitch_joint",
+  "soloxr_right_shoulder_roll_joint",
+  "soloxr_right_shoulder_yaw_joint",
+  "soloxr_right_elbow_joint",
+  "soloxr_right_wrist_roll_joint",
+  "soloxr_right_wrist_pitch_joint",
+  "soloxr_right_wrist_yaw_joint"
+ ],
+ "qposadr": {
+  "stock_left_hip_pitch_joint": 0,
+  "stock_left_hip_roll_joint": 1,
+  "stock_left_hip_yaw_joint": 2,
+  "stock_left_knee_joint": 3,
+  "stock_left_ankle_pitch_joint": 4,
+  "stock_left_ankle_roll_joint": 5,
+  "stock_right_hip_pitch_joint": 6,
+  "stock_right_hip_roll_joint": 7,
+  "stock_right_hip_yaw_joint": 8,
+  "stock_right_knee_joint": 9,
+  "stock_right_ankle_pitch_joint": 10,
+  "stock_right_ankle_roll_joint": 11,
+  "stock_waist_yaw_joint": 12,
+  "stock_waist_roll_joint": 13,
+  "stock_waist_pitch_joint": 14,
+  "stock_left_shoulder_pitch_joint": 15,
+  "stock_left_shoulder_roll_joint": 16,
+  "stock_left_shoulder_yaw_joint": 17,
+  "stock_left_elbow_joint": 18,
+  "stock_left_wrist_roll_joint": 19,
+  "stock_left_wrist_pitch_joint": 20,
+  "stock_left_wrist_yaw_joint": 21,
+  "stock_left_pika_finger_left": 22,
+  "stock_left_pika_finger_right": 23,
+  "stock_right_shoulder_pitch_joint": 24,
+  "stock_right_shoulder_roll_joint": 25,
+  "stock_right_shoulder_yaw_joint": 26,
+  "stock_right_elbow_joint": 27,
+  "stock_right_wrist_roll_joint": 28,
+  "stock_right_wrist_pitch_joint": 29,
+  "stock_right_wrist_yaw_joint": 30,
+  "stock_right_pika_finger_left": 31,
+  "stock_right_pika_finger_right": 32,
+  "soloxr_left_hip_pitch_joint": 33,
+  "soloxr_left_hip_roll_joint": 34,
+  "soloxr_left_hip_yaw_joint": 35,
+  "soloxr_left_knee_joint": 36,
+  "soloxr_left_ankle_pitch_joint": 37,
+  "soloxr_left_ankle_roll_joint": 38,
+  "soloxr_right_hip_pitch_joint": 39,
+  "soloxr_right_hip_roll_joint": 40,
+  "soloxr_right_hip_yaw_joint": 41,
+  "soloxr_right_knee_joint": 42,
+  "soloxr_right_ankle_pitch_joint": 43,
+  "soloxr_right_ankle_roll_joint": 44,
+  "soloxr_waist_yaw_joint": 45,
+  "soloxr_waist_roll_joint": 46,
+  "soloxr_waist_pitch_joint": 47,
+  "soloxr_left_shoulder_pitch_joint": 48,
+  "soloxr_left_shoulder_roll_joint": 49,
+  "soloxr_left_shoulder_yaw_joint": 50,
+  "soloxr_left_elbow_joint": 51,
+  "soloxr_left_wrist_roll_joint": 52,
+  "soloxr_left_wrist_pitch_joint": 53,
+  "soloxr_left_wrist_yaw_joint": 54,
+  "soloxr_left_pika_finger_left": 55,
+  "soloxr_left_pika_finger_right": 56,
+  "soloxr_right_shoulder_pitch_joint": 57,
+  "soloxr_right_shoulder_roll_joint": 58,
+  "soloxr_right_shoulder_yaw_joint": 59,
+  "soloxr_right_elbow_joint": 60,
+  "soloxr_right_wrist_roll_joint": 61,
+  "soloxr_right_wrist_pitch_joint": 62,
+  "soloxr_right_wrist_yaw_joint": 63,
+  "soloxr_right_pika_finger_left": 64,
+  "soloxr_right_pika_finger_right": 65
+ },
+ "actuators": [
+  "stock_left_hip_pitch_joint",
+  "stock_left_hip_roll_joint",
+  "stock_left_hip_yaw_joint",
+  "stock_left_knee_joint",
+  "stock_left_ankle_pitch_joint",
+  "stock_left_ankle_roll_joint",
+  "stock_right_hip_pitch_joint",
+  "stock_right_hip_roll_joint",
+  "stock_right_hip_yaw_joint",
+  "stock_right_knee_joint",
+  "stock_right_ankle_pitch_joint",
+  "stock_right_ankle_roll_joint",
+  "stock_waist_yaw_joint",
+  "stock_waist_roll_joint",
+  "stock_waist_pitch_joint",
+  "stock_left_shoulder_pitch_joint",
+  "stock_left_shoulder_roll_joint",
+  "stock_left_shoulder_yaw_joint",
+  "stock_left_elbow_joint",
+  "stock_left_wrist_roll_joint",
+  "stock_left_wrist_pitch_joint",
+  "stock_left_wrist_yaw_joint",
+  "stock_right_shoulder_pitch_joint",
+  "stock_right_shoulder_roll_joint",
+  "stock_right_shoulder_yaw_joint",
+  "stock_right_elbow_joint",
+  "stock_right_wrist_roll_joint",
+  "stock_right_wrist_pitch_joint",
+  "stock_right_wrist_yaw_joint",
+  "stock_left_pika_opening",
+  "stock_right_pika_opening",
+  "soloxr_left_hip_pitch_joint",
+  "soloxr_left_hip_roll_joint",
+  "soloxr_left_hip_yaw_joint",
+  "soloxr_left_knee_joint",
+  "soloxr_left_ankle_pitch_joint",
+  "soloxr_left_ankle_roll_joint",
+  "soloxr_right_hip_pitch_joint",
+  "soloxr_right_hip_roll_joint",
+  "soloxr_right_hip_yaw_joint",
+  "soloxr_right_knee_joint",
+  "soloxr_right_ankle_pitch_joint",
+  "soloxr_right_ankle_roll_joint",
+  "soloxr_waist_yaw_joint",
+  "soloxr_waist_roll_joint",
+  "soloxr_waist_pitch_joint",
+  "soloxr_left_shoulder_pitch_joint",
+  "soloxr_left_shoulder_roll_joint",
+  "soloxr_left_shoulder_yaw_joint",
+  "soloxr_left_elbow_joint",
+  "soloxr_left_wrist_roll_joint",
+  "soloxr_left_wrist_pitch_joint",
+  "soloxr_left_wrist_yaw_joint",
+  "soloxr_right_shoulder_pitch_joint",
+  "soloxr_right_shoulder_roll_joint",
+  "soloxr_right_shoulder_yaw_joint",
+  "soloxr_right_elbow_joint",
+  "soloxr_right_wrist_roll_joint",
+  "soloxr_right_wrist_pitch_joint",
+  "soloxr_right_wrist_yaw_joint",
+  "soloxr_left_pika_opening",
+  "soloxr_right_pika_opening"
+ ],
+ "actuator_joint": [
+  "stock_left_hip_pitch_joint",
+  "stock_left_hip_roll_joint",
+  "stock_left_hip_yaw_joint",
+  "stock_left_knee_joint",
+  "stock_left_ankle_pitch_joint",
+  "stock_left_ankle_roll_joint",
+  "stock_right_hip_pitch_joint",
+  "stock_right_hip_roll_joint",
+  "stock_right_hip_yaw_joint",
+  "stock_right_knee_joint",
+  "stock_right_ankle_pitch_joint",
+  "stock_right_ankle_roll_joint",
+  "stock_waist_yaw_joint",
+  "stock_waist_roll_joint",
+  "stock_waist_pitch_joint",
+  "stock_left_shoulder_pitch_joint",
+  "stock_left_shoulder_roll_joint",
+  "stock_left_shoulder_yaw_joint",
+  "stock_left_elbow_joint",
+  "stock_left_wrist_roll_joint",
+  "stock_left_wrist_pitch_joint",
+  "stock_left_wrist_yaw_joint",
+  "stock_right_shoulder_pitch_joint",
+  "stock_right_shoulder_roll_joint",
+  "stock_right_shoulder_yaw_joint",
+  "stock_right_elbow_joint",
+  "stock_right_wrist_roll_joint",
+  "stock_right_wrist_pitch_joint",
+  "stock_right_wrist_yaw_joint",
+  "stock_left_pika_finger_left",
+  "stock_right_pika_finger_left",
+  "soloxr_left_hip_pitch_joint",
+  "soloxr_left_hip_roll_joint",
+  "soloxr_left_hip_yaw_joint",
+  "soloxr_left_knee_joint",
+  "soloxr_left_ankle_pitch_joint",
+  "soloxr_left_ankle_roll_joint",
+  "soloxr_right_hip_pitch_joint",
+  "soloxr_right_hip_roll_joint",
+  "soloxr_right_hip_yaw_joint",
+  "soloxr_right_knee_joint",
+  "soloxr_right_ankle_pitch_joint",
+  "soloxr_right_ankle_roll_joint",
+  "soloxr_waist_yaw_joint",
+  "soloxr_waist_roll_joint",
+  "soloxr_waist_pitch_joint",
+  "soloxr_left_shoulder_pitch_joint",
+  "soloxr_left_shoulder_roll_joint",
+  "soloxr_left_shoulder_yaw_joint",
+  "soloxr_left_elbow_joint",
+  "soloxr_left_wrist_roll_joint",
+  "soloxr_left_wrist_pitch_joint",
+  "soloxr_left_wrist_yaw_joint",
+  "soloxr_right_shoulder_pitch_joint",
+  "soloxr_right_shoulder_roll_joint",
+  "soloxr_right_shoulder_yaw_joint",
+  "soloxr_right_elbow_joint",
+  "soloxr_right_wrist_roll_joint",
+  "soloxr_right_wrist_pitch_joint",
+  "soloxr_right_wrist_yaw_joint",
+  "soloxr_left_pika_finger_left",
+  "soloxr_right_pika_finger_left"
+ ],
+ "command_order": [
+  {
+   "joint": "stock_left_hip_pitch_joint",
+   "actuator": "stock_left_hip_pitch_joint"
+  },
+  {
+   "joint": "stock_left_hip_roll_joint",
+   "actuator": "stock_left_hip_roll_joint"
+  },
+  {
+   "joint": "stock_left_hip_yaw_joint",
+   "actuator": "stock_left_hip_yaw_joint"
+  },
+  {
+   "joint": "stock_left_knee_joint",
+   "actuator": "stock_left_knee_joint"
+  },
+  {
+   "joint": "stock_left_ankle_pitch_joint",
+   "actuator": "stock_left_ankle_pitch_joint"
+  },
+  {
+   "joint": "stock_left_ankle_roll_joint",
+   "actuator": "stock_left_ankle_roll_joint"
+  },
+  {
+   "joint": "stock_right_hip_pitch_joint",
+   "actuator": "stock_right_hip_pitch_joint"
+  },
+  {
+   "joint": "stock_right_hip_roll_joint",
+   "actuator": "stock_right_hip_roll_joint"
+  },
+  {
+   "joint": "stock_right_hip_yaw_joint",
+   "actuator": "stock_right_hip_yaw_joint"
+  },
+  {
+   "joint": "stock_right_knee_joint",
+   "actuator": "stock_right_knee_joint"
+  },
+  {
+   "joint": "stock_right_ankle_pitch_joint",
+   "actuator": "stock_right_ankle_pitch_joint"
+  },
+  {
+   "joint": "stock_right_ankle_roll_joint",
+   "actuator": "stock_right_ankle_roll_joint"
+  },
+  {
+   "joint": "stock_waist_yaw_joint",
+   "actuator": "stock_waist_yaw_joint"
+  },
+  {
+   "joint": "stock_waist_roll_joint",
+   "actuator": "stock_waist_roll_joint"
+  },
+  {
+   "joint": "stock_waist_pitch_joint",
+   "actuator": "stock_waist_pitch_joint"
+  },
+  {
+   "joint": "stock_left_shoulder_pitch_joint",
+   "actuator": "stock_left_shoulder_pitch_joint"
+  },
+  {
+   "joint": "stock_left_shoulder_roll_joint",
+   "actuator": "stock_left_shoulder_roll_joint"
+  },
+  {
+   "joint": "stock_left_shoulder_yaw_joint",
+   "actuator": "stock_left_shoulder_yaw_joint"
+  },
+  {
+   "joint": "stock_left_elbow_joint",
+   "actuator": "stock_left_elbow_joint"
+  },
+  {
+   "joint": "stock_left_wrist_roll_joint",
+   "actuator": "stock_left_wrist_roll_joint"
+  },
+  {
+   "joint": "stock_left_wrist_pitch_joint",
+   "actuator": "stock_left_wrist_pitch_joint"
+  },
+  {
+   "joint": "stock_left_wrist_yaw_joint",
+   "actuator": "stock_left_wrist_yaw_joint"
+  },
+  {
+   "joint": "stock_left_pika_finger_left",
+   "actuator": "stock_left_pika_opening"
+  },
+  {
+   "joint": "stock_right_shoulder_pitch_joint",
+   "actuator": "stock_right_shoulder_pitch_joint"
+  },
+  {
+   "joint": "stock_right_shoulder_roll_joint",
+   "actuator": "stock_right_shoulder_roll_joint"
+  },
+  {
+   "joint": "stock_right_shoulder_yaw_joint",
+   "actuator": "stock_right_shoulder_yaw_joint"
+  },
+  {
+   "joint": "stock_right_elbow_joint",
+   "actuator": "stock_right_elbow_joint"
+  },
+  {
+   "joint": "stock_right_wrist_roll_joint",
+   "actuator": "stock_right_wrist_roll_joint"
+  },
+  {
+   "joint": "stock_right_wrist_pitch_joint",
+   "actuator": "stock_right_wrist_pitch_joint"
+  },
+  {
+   "joint": "stock_right_wrist_yaw_joint",
+   "actuator": "stock_right_wrist_yaw_joint"
+  },
+  {
+   "joint": "stock_right_pika_finger_left",
+   "actuator": "stock_right_pika_opening"
+  },
+  {
+   "joint": "soloxr_left_hip_pitch_joint",
+   "actuator": "soloxr_left_hip_pitch_joint"
+  },
+  {
+   "joint": "soloxr_left_hip_roll_joint",
+   "actuator": "soloxr_left_hip_roll_joint"
+  },
+  {
+   "joint": "soloxr_left_hip_yaw_joint",
+   "actuator": "soloxr_left_hip_yaw_joint"
+  },
+  {
+   "joint": "soloxr_left_knee_joint",
+   "actuator": "soloxr_left_knee_joint"
+  },
+  {
+   "joint": "soloxr_left_ankle_pitch_joint",
+   "actuator": "soloxr_left_ankle_pitch_joint"
+  },
+  {
+   "joint": "soloxr_left_ankle_roll_joint",
+   "actuator": "soloxr_left_ankle_roll_joint"
+  },
+  {
+   "joint": "soloxr_right_hip_pitch_joint",
+   "actuator": "soloxr_right_hip_pitch_joint"
+  },
+  {
+   "joint": "soloxr_right_hip_roll_joint",
+   "actuator": "soloxr_right_hip_roll_joint"
+  },
+  {
+   "joint": "soloxr_right_hip_yaw_joint",
+   "actuator": "soloxr_right_hip_yaw_joint"
+  },
+  {
+   "joint": "soloxr_right_knee_joint",
+   "actuator": "soloxr_right_knee_joint"
+  },
+  {
+   "joint": "soloxr_right_ankle_pitch_joint",
+   "actuator": "soloxr_right_ankle_pitch_joint"
+  },
+  {
+   "joint": "soloxr_right_ankle_roll_joint",
+   "actuator": "soloxr_right_ankle_roll_joint"
+  },
+  {
+   "joint": "soloxr_waist_yaw_joint",
+   "actuator": "soloxr_waist_yaw_joint"
+  },
+  {
+   "joint": "soloxr_waist_roll_joint",
+   "actuator": "soloxr_waist_roll_joint"
+  },
+  {
+   "joint": "soloxr_waist_pitch_joint",
+   "actuator": "soloxr_waist_pitch_joint"
+  },
+  {
+   "joint": "soloxr_left_shoulder_pitch_joint",
+   "actuator": "soloxr_left_shoulder_pitch_joint"
+  },
+  {
+   "joint": "soloxr_left_shoulder_roll_joint",
+   "actuator": "soloxr_left_shoulder_roll_joint"
+  },
+  {
+   "joint": "soloxr_left_shoulder_yaw_joint",
+   "actuator": "soloxr_left_shoulder_yaw_joint"
+  },
+  {
+   "joint": "soloxr_left_elbow_joint",
+   "actuator": "soloxr_left_elbow_joint"
+  },
+  {
+   "joint": "soloxr_left_wrist_roll_joint",
+   "actuator": "soloxr_left_wrist_roll_joint"
+  },
+  {
+   "joint": "soloxr_left_wrist_pitch_joint",
+   "actuator": "soloxr_left_wrist_pitch_joint"
+  },
+  {
+   "joint": "soloxr_left_wrist_yaw_joint",
+   "actuator": "soloxr_left_wrist_yaw_joint"
+  },
+  {
+   "joint": "soloxr_left_pika_finger_left",
+   "actuator": "soloxr_left_pika_opening"
+  },
+  {
+   "joint": "soloxr_right_shoulder_pitch_joint",
+   "actuator": "soloxr_right_shoulder_pitch_joint"
+  },
+  {
+   "joint": "soloxr_right_shoulder_roll_joint",
+   "actuator": "soloxr_right_shoulder_roll_joint"
+  },
+  {
+   "joint": "soloxr_right_shoulder_yaw_joint",
+   "actuator": "soloxr_right_shoulder_yaw_joint"
+  },
+  {
+   "joint": "soloxr_right_elbow_joint",
+   "actuator": "soloxr_right_elbow_joint"
+  },
+  {
+   "joint": "soloxr_right_wrist_roll_joint",
+   "actuator": "soloxr_right_wrist_roll_joint"
+  },
+  {
+   "joint": "soloxr_right_wrist_pitch_joint",
+   "actuator": "soloxr_right_wrist_pitch_joint"
+  },
+  {
+   "joint": "soloxr_right_wrist_yaw_joint",
+   "actuator": "soloxr_right_wrist_yaw_joint"
+  },
+  {
+   "joint": "soloxr_right_pika_finger_left",
+   "actuator": "soloxr_right_pika_opening"
+  }
+ ],
+ "stance": {
+  "left_hip_pitch_joint": -0.26,
+  "left_hip_roll_joint": -0.0,
+  "left_hip_yaw_joint": 0.01,
+  "left_knee_joint": 0.469,
+  "left_ankle_pitch_joint": -0.245,
+  "left_ankle_roll_joint": 0.003,
+  "right_hip_pitch_joint": -0.232,
+  "right_hip_roll_joint": -0.001,
+  "right_hip_yaw_joint": -0.002,
+  "right_knee_joint": 0.44,
+  "right_ankle_pitch_joint": -0.219,
+  "right_ankle_roll_joint": -0.029,
+  "waist_yaw_joint": -0.0,
+  "waist_roll_joint": -0.0,
+  "waist_pitch_joint": 0.0
+ },
+ "nq": 66,
+ "nu": 62
+}
