@@ -1,14 +1,17 @@
 // SoloXR project page: the simulator snippets.
 //
 // One mjswan engine (MuJoCo compiled to WebAssembly, drawn with three.js) serves every snippet on
-// the page. It starts when the first snippet comes into view; its viewer then moves into whichever
-// snippet is most visible, and the other snippets show a still. With no snippet in view it stops.
+// the page. It loads, with the replay data, once the page has loaded and a snippet is within one
+// screen height of view; its viewer then moves into whichever snippet is most visible, and the other
+// snippets show a still. With no snippet in view it stops drawing.
 //
 // The scene (data/scene.mjz) has two stations, each a Unitree G1 with Pika grippers at
 // the paper's table (0.72 m high, 5 cm away): "stock" on the left and "soloxr" on the right, seen
-// from the front. Every control step sets the arm and waist joints of both robots to the angles of
-// the active snippet directly (contacts are off in the scene), so the robots show the recorded or
-// planned angles exactly, at any replay speed; the grippers follow their openings by actuator.
+// from the front. The engine never steps the physics: every frame, the page sets the joints of both
+// robots to the active snippet's pose (legs in the measured stance, arms and waist at the recorded or
+// planned angles, gripper fingers at half the recorded opening each), computes the body poses with
+// mj_kinematics, and draws, so the robots show the recorded or planned angles exactly at any replay
+// speed.
 // Each station also has tweezers and a basket, placed by the page (data/task.json): they were not
 // recorded, so the tweezers follow the right gripper from the recorded grasp to the release.
 // - sessions: both stations replay one episode each, or their whole sessions, on one
@@ -22,17 +25,18 @@
 // route planned from the recorded end pose (data/soloxr_resets.json; recomputed, not recorded);
 // between stock episodes nothing was recorded, so the last pose holds.
 //
-// The camera, renderer and orbit controls are read from `engine.runtime`, an internal of
-// mjswan 0.14.0, the version in vendor/.
-import { createEngine } from './vendor/mjswan/mjswan.js';
+// The camera, renderer, orbit controls, body poses and frame drawing are read from `engine.runtime`,
+// an internal of mjswan 0.14.0, the version in vendor/.
 
 const here = (path) => new URL(path, import.meta.url).href;
 const STATIONS = ['stock', 'soloxr'];
-const CONTROL_DT = 0.02; // s, one control step of the engine
+const CONTROL_DT = 0.02; // s, the step of the planned routes (pose_planner's control period)
 const ROUTE_SPEED = 1.0; // rad/s, fastest joint on a SoloXR route, as on the robot
 const ARM = 15; // index of left_shoulder_pitch_joint among the 29 G1 joints; the 14 arm joints follow
 const OPEN_M = 0.045; // gripper opening in the reset snippet, m
-const ARM_JOINTS = /waist|shoulder|elbow|wrist/; // the joints set directly; legs and grippers follow their actuators
+const ARM_JOINTS = /waist|shoulder|elbow|wrist/; // the joints that take the snippet's angles; the legs hold the stance
+const FINGER_MAX = 0.045; // m, the slide range of one Pika finger; each finger slides half the opening
+const MAX_FRAME_S = 0.1; // s, the longest time one drawn frame advances a replay (after a hidden tab, for example)
 const LABEL_LIFT = 0.50; // m above the torso link where a station's label sits, below the switch at the top of the stage
 const HOLD_S = 1.6; // pause at the end of a reset move before it plays again, s
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,33 +44,38 @@ const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
 const pct = (x) => `${clamp(x, 0, 1) * 100}%`;
 const fmtClock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls || '' });
+// Writes that skip an unchanged value, for the timeline, which updates every frame.
+const setText = (node, text) => {
+  if (node.textContent !== text) node.textContent = text;
+};
+const setPressed = (button, on) => {
+  if (button.getAttribute('aria-pressed') !== String(on)) button.setAttribute('aria-pressed', String(on));
+};
 
 // ---------------------------------------------------------------- data
 
 const json = (p) => fetch(here(p)).then((r) => r.json());
 const bytes = (p) => fetch(here(p)).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b));
 let data = null;
-const dataReady = Promise.all([
-  json('data/scene_info.json'),
-  json('data/comparison.json'),
-  json('data/soloxr_resets.json'),
-  json('data/phases.json'),
-  json('data/task.json'),
-  json('data/reset_moves.json'),
-]).then(([info, sessions, resets, phases, task, moves]) => (data = { ...prepare(info, sessions, resets, phases, task), moves }));
+let fetchData = null; // starts the download of the replay data, once (from ensureEngine)
+const dataReady = new Promise((resolve) => {
+  fetchData = () => {
+    fetchData = () => {};
+    resolve(
+      Promise.all([
+        json('data/scene_info.json'),
+        json('data/comparison.json'),
+        json('data/soloxr_resets.json'),
+        json('data/phases.json'),
+        json('data/task.json'),
+        json('data/reset_moves.json'),
+      ]).then(([info, sessions, resets, phases, task, moves]) => (data = { ...prepare(info, sessions, resets, phases, task), moves })),
+    );
+  };
+});
 
 function prepare(info, sessions, resets, phases, task) {
   const joints = info.joints.filter((n) => n.startsWith('stock_')).map((n) => n.slice('stock_'.length));
-  const legs = new Set(joints.filter((n) => /hip|knee|ankle/.test(n)));
-  // One entry per actuated joint, in model joint order (as joint_position_command reads it).
-  const sources = info.command_order.map(({ joint, actuator }) => {
-    const station = STATIONS.find((s) => actuator.startsWith(`${s}_`));
-    const name = joint.slice(station.length + 1);
-    if (actuator.endsWith('left_pika_opening')) return { station, ee: 0 };
-    if (actuator.endsWith('right_pika_opening')) return { station, ee: 1 };
-    if (legs.has(name)) return { station, fixed: info.stance[name] };
-    return { station, q: joints.indexOf(name) };
-  });
   const clocks = {};
   for (const s of STATIONS) {
     const origin = sessions[s][0].start;
@@ -87,7 +96,7 @@ function prepare(info, sessions, resets, phases, task) {
   const end = { stock: clocks.stock.at(-1).to, soloxr: clocks.soloxr.at(-1).to };
   const clockEnd = Math.max(clocks.stock.at(-1).resetEnd, clocks.soloxr.at(-1).resetEnd);
   const direct = joints.flatMap((n, i) => (ARM_JOINTS.test(n) ? [i] : []));
-  return { info, joints, legs, direct, sources, clocks, end, clockEnd, task, standing: joints.map((n) => info.stance[n] ?? 0) };
+  return { info, joints, direct, clocks, end, clockEnd, task, standing: joints.map((n) => info.stance[n] ?? 0) };
 }
 
 function sample(path, s) {
@@ -172,61 +181,47 @@ function timeParameterize(start, waypoints, period = CONTROL_DT, speed = ROUTE_S
 
 const viewer = el('div', 'sim-viewer');
 let engine = null;
-let ctx = null; // the command term's context: mujoco, mjModel, mjData, bodies
+let ctx = null; // engine.runtime once the scene has loaded: mujoco, mjModel, mjData, bodies, scene
 let enginePromise = null;
 let active = null; // the snippet the viewer is in
-let driver = null; // the engine's command term, once the engine has loaded
 
-class SnippetDriver {
-  constructor(termName, config, context) {
-    ctx = context;
-    this.command = new Float32Array(data.sources.length);
-    driver = this;
-  }
-  getCommand() {
-    return this.command;
-  }
-  update(dt) {
-    if (active) this.apply(active.step(dt));
-  }
-  apply(frames) {
-    data.sources.forEach((src, a) => {
-      const f = frames[src.station];
-      this.command[a] = src.ee !== undefined ? f.ee[src.ee] : src.fixed !== undefined ? src.fixed : f.q[src.q];
-    });
-    setPose(frames);
-  }
-  reset() {}
+// The qpos addresses setPose writes, per station: the leg joints with their stance angle, the arm and
+// waist joints with their index in a frame's angles, and the two finger slides of each gripper.
+function jointAddresses() {
+  const { mujoco, mjModel } = ctx;
+  const legs = data.joints.flatMap((n, i) => (/hip|knee|ankle/.test(n) ? [i] : []));
+  return Object.fromEntries(
+    STATIONS.map((s) => {
+      const qpos = (name) => mjModel.jnt_qposadr[mujoco.mj_name2id(mjModel, mujoco.mjtObj.mjOBJ_JOINT.value, `${s}_${name}`)];
+      return [
+        s,
+        {
+          legs: legs.map((i) => ({ q: qpos(data.joints[i]), value: data.info.stance[data.joints[i]] })),
+          arms: data.direct.map((i) => ({ q: qpos(data.joints[i]), i })),
+          fingers: ['left', 'right'].map((side) => [qpos(`${side}_pika_finger_left`), qpos(`${side}_pika_finger_right`)]),
+        },
+      ];
+    }),
+  );
 }
 
-// The arm and waist joints of both robots take the frame's angles, at rest; the rest of the body is
-// left to its actuators.
+// Both robots in the frame's pose, then the body poses for drawing.
 let addr = null;
 function setPose(frames) {
   const { mjData, mjModel, mujoco } = ctx;
-  if (!mjData) return;
-  addr ??= Object.fromEntries(
-    STATIONS.map((s) => [
-      s,
-      data.direct.map((i) => {
-        const joint = `${s}_${data.joints[i]}`;
-        const id = mujoco.mj_name2id(mjModel, mujoco.mjtObj.mjOBJ_JOINT.value, joint);
-        const actuator = data.info.command_order.find((c) => c.joint === joint).actuator;
-        const a = mujoco.mj_name2id(mjModel, mujoco.mjtObj.mjOBJ_ACTUATOR.value, actuator);
-        return { i, q: mjModel.jnt_qposadr[id], v: mjModel.jnt_dofadr[id], a };
-      }),
-    ]),
-  );
+  addr ??= jointAddresses();
   for (const s of STATIONS) {
-    // The motor target too: the engine may apply the previous command after this step's pose.
-    for (const { i, q, v, a } of addr[s]) {
-      mjData.qpos[q] = frames[s].q[i];
-      mjData.qvel[v] = 0;
-      mjData.ctrl[a] = frames[s].q[i];
-    }
+    const f = frames[s];
+    for (const { q, value } of addr[s].legs) mjData.qpos[q] = value;
+    for (const { q, i } of addr[s].arms) mjData.qpos[q] = f.q[i];
+    addr[s].fingers.forEach((slides, k) => {
+      const slide = clamp(f.ee[k] / 2, 0, FINGER_MAX);
+      for (const q of slides) mjData.qpos[q] = slide;
+    });
   }
-  mujoco.mj_forward(mjModel, mjData);
+  mujoco.mj_kinematics(mjModel, mjData);
   placeTask(frames);
+  engine.runtime.updateCachedState(); // the body poses the next drawn frame uses
 }
 
 // Mocap bodies: each station's basket and tweezers, where held tweezers follow the right tool centre point,
@@ -314,19 +309,17 @@ function matToQuat(m) {
 
 function ensureEngine() {
   enginePromise ??= (async () => {
-    const [, scene, onnx] = await Promise.all([dataReady, bytes('data/scene.mjz'), bytes('data/passthrough.onnx')]);
-    const e = await createEngine(viewer);
+    fetchData();
+    if (!viewer.parentElement) snippets[0].frame.prepend(viewer); // under the still: the renderer takes its size from the viewer
+    const [, scene, e] = await Promise.all([
+      dataReady,
+      bytes('data/scene.mjz'),
+      import('./vendor/mjswan/mjswan.js').then(({ createEngine }) => createEngine(viewer)),
+    ]);
     await e.loadScene({ model: scene, modelFormat: 'mjz', controlDt: CONTROL_DT });
-    await e.setPolicy({
-      config: {
-        policy_num_actions: 1,
-        commands: { drive: { name: 'SnippetDriver' } },
-        observations: { actor: [{ name: 'zero', native: 'constant', value: [0], size: 1 }] },
-        actions: { drive: { type: 'joint_position_command', command_name: 'drive', actuator_names: ['.*'], use_default_offset: false } },
-      },
-      onnx,
-      plugins: { commands: { SnippetDriver } },
-    });
+    e.pause(); // the page poses the robots itself (setPose), so the physics never steps
+    e.runtime.renderer.setAnimationLoop(null); // the page draws its own frames (drawFrame), only while a snippet is in view
+    ctx = e.runtime;
     const controls = e.runtime.controls;
     controls.enableZoom = false; // the wheel scrolls the page
     controls.enablePan = false;
@@ -359,9 +352,9 @@ function whiteStage(scene) {
   });
 }
 
-// A drag always turns the view. The engine would otherwise grab the body under the pointer and pull it with a
-// spring: the arms are set every frame and barely move, but the legs follow their actuators and bend, and the view
-// stays still. The engine skips objects marked ignoreDragForce when it picks one (it marks terrain that way).
+// A drag always turns the view. The engine would otherwise grab the body under the pointer to pull it with a
+// spring, draw a force arrow, and keep the view still. The engine skips objects marked ignoreDragForce when it
+// picks one (it marks terrain that way).
 function noGrab(scene) {
   scene.traverse((o) => {
     if (o.isMesh) o.userData.ignoreDragForce = true;
@@ -424,14 +417,24 @@ function showStations(list) {
   }
 }
 
+// One drawn frame: the active snippet advances by the time since the last frame, the robots take its
+// pose, the engine draws (turning the camera if the reader drags), and the labels follow the robots.
+let lastFrame = null; // time of the last drawn frame, ms
+function drawFrame(now) {
+  const dt = lastFrame === null ? 0 : Math.min((now - lastFrame) / 1000, MAX_FRAME_S);
+  lastFrame = now;
+  if (active) setPose(active.step(dt));
+  engine.runtime.render();
+  if (active) placeLabels(active);
+}
+
 function sleep() {
-  engine.pause();
   engine.runtime.renderer.setAnimationLoop(null);
 }
 
 function wake() {
-  engine.runtime.renderer.setAnimationLoop(engine.runtime.render);
-  engine.play();
+  lastFrame = null;
+  engine.runtime.renderer.setAnimationLoop(drawFrame);
 }
 
 let pending = null; // the snippet waiting for the engine to load
@@ -449,12 +452,12 @@ async function activate(snippet) {
   pending = snippet;
   await ensureEngine();
   if (pending !== pendingFor) return;
-  wake();
   showStations(snippet.stations);
   snippet.enter?.();
-  driver?.apply(snippet.step(0)); // the first frame drawn shows this snippet's pose, not the previous one's
+  setPose(snippet.step(0)); // the first frame drawn shows this snippet's pose, not the previous one's
   engine.camera.set(snippet.camera);
   active = snippet;
+  wake();
   snippet.frame.classList.add('live');
 }
 
@@ -468,23 +471,26 @@ function project(p, w, h) {
   return [((c[0] / c[3] + 1) / 2) * w, ((1 - c[1] / c[3]) / 2) * h];
 }
 
+// The frame sizes come from a ResizeObserver: reading them from the layout every frame would make the
+// browser lay out the page again right after the timeline updates.
+const frameSizes = new Map();
+const resized = new ResizeObserver((entries) => {
+  for (const e of entries) frameSizes.set(e.target, [e.contentRect.width, e.contentRect.height]);
+});
 const torsoIds = {};
-function placeLabels() {
-  requestAnimationFrame(placeLabels);
-  if (!active || !ctx?.mjData) return;
+function placeLabels(snippet) {
   const { mujoco, mjModel, mjData } = ctx;
-  const w = active.frame.clientWidth;
-  const h = active.frame.clientHeight;
-  for (const tag of active.frame.querySelectorAll('.tag[data-station]')) {
+  const [w, h] = frameSizes.get(snippet.frame) ?? [snippet.frame.clientWidth, snippet.frame.clientHeight];
+  snippet.labels ??= [...snippet.frame.querySelectorAll('.tag[data-station]')];
+  for (const tag of snippet.labels) {
     const s = tag.dataset.station;
     torsoIds[s] ??= mujoco.mj_name2id(mjModel, mujoco.mjtObj.mjOBJ_BODY.value, `${s}_torso_link`);
     const b = torsoIds[s];
     const at = project([mjData.xpos[3 * b], mjData.xpos[3 * b + 1], mjData.xpos[3 * b + 2] + LABEL_LIFT], w, h);
-    tag.hidden = !at;
+    if (tag.hidden !== !at) tag.hidden = !at;
     if (at) tag.style.transform = `translate(${at[0]}px, ${at[1]}px) translate(-50%, -100%)`;
   }
 }
-requestAnimationFrame(placeLabels);
 
 // Each table top turns red while its robot's pose is below it (reset snippet).
 const tableTops = {};
@@ -631,20 +637,20 @@ function sessions(root) {
 
   function show(frames) {
     for (const b of root.querySelectorAll('[data-span]')) {
-      if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.span === state.span));
-      else b.hidden = b.dataset.span !== state.span;
+      if (b.tagName === 'BUTTON') setPressed(b, b.dataset.span === state.span);
+      else if (b.hidden !== (b.dataset.span !== state.span)) b.hidden = b.dataset.span !== state.span;
     }
     if (!span) return;
     for (const s of STATIONS) {
       if (!heads[s]) continue;
       heads[s].style.left = pct(state.t / span.length);
       const f = frames?.[s] ?? sessionFrame(s, local(s, state.t));
-      counts[s].textContent = finished(s, state.t);
-      if (phases[s]) phases[s].textContent = phaseText(s, f);
+      setText(counts[s], String(finished(s, state.t)));
+      if (phases[s]) setText(phases[s], phaseText(s, f));
     }
-    if (clockEl) clockEl.textContent = `${fmtClock(state.t)} of ${fmtClock(span.length)}`;
-    if (playBtn) playBtn.textContent = state.playing ? 'Pause' : 'Play';
-    for (const b of root.querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === state.speed));
+    if (clockEl) setText(clockEl, `${fmtClock(state.t)} of ${fmtClock(span.length)}`);
+    if (playBtn) setText(playBtn, state.playing ? 'Pause' : 'Play');
+    for (const b of root.querySelectorAll('[data-speed]')) setPressed(b, Number(b.dataset.speed) === state.speed);
   }
 
   root.addEventListener('click', (ev) => {
@@ -814,6 +820,26 @@ const seen = new IntersectionObserver(
   },
   { threshold: [0, 0.3, 0.5, 0.7, 0.9, 1] },
 );
-for (const s of snippets) seen.observe(s.frame);
+for (const s of snippets) {
+  seen.observe(s.frame);
+  resized.observe(s.frame);
+}
+
+// The engine and the replay data start loading once the page itself has loaded (the hero video and the
+// stills come first) and a snippet is within one screen height of view, so they are usually ready by the
+// time the reader reaches it.
+const near = new IntersectionObserver(
+  (entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    near.disconnect();
+    ensureEngine();
+  },
+  { rootMargin: '0px 0px 100% 0px' },
+);
+const watchNear = () => {
+  for (const s of snippets) near.observe(s.frame);
+};
+if (document.readyState === 'complete') watchNear();
+else addEventListener('load', watchNear, { once: true });
 
 window.soloxr = { snippets, get engine() { return engine; }, get active() { return active; }, tableTops };

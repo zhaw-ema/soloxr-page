@@ -94,6 +94,7 @@
 </script>
 <meta name="theme-color" content="#fdfdfd">
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/hero.webp" as="image" fetchpriority="high">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -140,7 +141,7 @@
 
   <figure class="hero">
     <div class="frame" style="--ar:16/9">
-      <video src="media/hero.mp4" poster="media/hero.jpg" width="1600" height="900" muted loop playsinline preload="metadata" data-autoplay aria-label="An operator wearing an Apple Vision Pro moves his hands; next to him a Unitree G1 with five-finger hands places a green and an orange block in a blue box."></video>
+      <video src="media/hero.mp4" poster="media/hero.webp" width="1600" height="900" muted loop playsinline preload="metadata" data-autoplay aria-label="An operator wearing an Apple Vision Pro moves his hands; next to him a Unitree G1 with five-finger hands places a green and an orange block in a blue box."></video>
     </div>
     <figcaption><b>One operator, hand tracking on an Apple Vision Pro.</b> The hand robot places two blocks in the box. <span class="speed">Real time</span></figcaption>
   </figure>
@@ -163,7 +164,7 @@
           </span>
         </div>
         <div class="frame sim" style="--ar:16/8">
-          <img class="poster" src="media/sim-sessions.jpg" alt="Two simulated G1 humanoids with grippers at identical tables, replaying the two recording sessions." loading="lazy" onerror="this.remove()">
+          <img class="poster" src="media/sim-sessions.webp" alt="Two simulated G1 humanoids with grippers at identical tables, replaying the two recording sessions." loading="lazy" onerror="this.remove()">
           <span class="tag" data-station="stock"><b>XR-Teleoperate</b><span></span></span>
           <span class="tag ours" data-station="soloxr"><b>SoloXR</b><span></span></span>
           <button class="view" type="button" aria-label="Reset the camera"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 7a4.5 4.5 0 1 0 1.3-3.2"/><path d="M2.5 1.8v2.4h2.4"/></svg></button>
@@ -234,7 +235,7 @@
           </span>
         </div>
         <div class="frame sim" style="--ar:16/7">
-          <img class="poster" src="media/sim-reset.jpg" alt="Two simulated G1 humanoids at identical tables; the left one moves its gripper through the tabletop, which turns red." loading="lazy" onerror="this.remove()">
+          <img class="poster" src="media/sim-reset.webp" alt="Two simulated G1 humanoids at identical tables; the left one moves its gripper through the tabletop, which turns red." loading="lazy" onerror="this.remove()">
           <span class="tag" data-station="stock"><b></b></span>
           <span class="tag ours" data-station="soloxr"><b></b></span>
           <button class="view" type="button" aria-label="Reset the camera"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 7a4.5 4.5 0 1 0 1.3-3.2"/><path d="M2.5 1.8v2.4h2.4"/></svg></button>
@@ -274,19 +275,19 @@
 
     <div class="videos">
       <figure>
-        <div class="frame" style="--ar:1600/1000"><video src="media/policy-grippers.mp4" poster="media/policy-grippers.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="The gripper robot picks the tweezers from the table and places them in the basket, with its head and wrist camera views."></video></div>
+        <div class="frame" style="--ar:1600/1000"><video src="media/policy-grippers.mp4" data-poster="media/policy-grippers.webp" width="1120" height="700" muted loop playsinline preload="none" data-autoplay aria-label="The gripper robot picks the tweezers from the table and places them in the basket, with its head and wrist camera views."></video></div>
         <figcaption><b>ACT on the gripper robot</b>, trained on the 101 episodes recorded the same day, with the head and wrist cameras it sees. <span class="speed">Real time</span></figcaption>
       </figure>
       <figure>
-        <div class="frame" style="--ar:1600/1000"><video src="media/policy-hands.mp4" poster="media/policy-hands.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="The hand robot picks an object from the table with its five-finger hand and places it in the basket, with its camera views."></video></div>
+        <div class="frame" style="--ar:1600/1000"><video src="media/policy-hands.mp4" data-poster="media/policy-hands.webp" width="1120" height="700" muted loop playsinline preload="none" data-autoplay aria-label="The hand robot picks an object from the table with its five-finger hand and places it in the basket, with its camera views."></video></div>
         <figcaption><b>ACT on the hand robot</b>, without the finger forces: 73% success rate over 11 evaluation rollouts. <span class="speed">Real time</span></figcaption>
       </figure>
       <figure>
-        <div class="frame" style="--ar:1600/1000"><video src="media/policy-forces.mp4" poster="media/policy-forces.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="The hand robot grasps an object, which slips from its fingers; it grasps the object again and places it in the basket."></video></div>
+        <div class="frame" style="--ar:1600/1000"><video src="media/policy-forces.mp4" data-poster="media/policy-forces.webp" width="1120" height="700" muted loop playsinline preload="none" data-autoplay aria-label="The hand robot grasps an object, which slips from its fingers; it grasps the object again and places it in the basket."></video></div>
         <figcaption><b>ACT with the finger forces as extra input</b>: 62% success rate over 13 evaluation rollouts. The forces show when a grasp has failed, so the policy tries again, unlike ACT without them. Here the first grasp slips. <span class="speed">2× speed</span></figcaption>
       </figure>
       <figure>
-        <div class="frame" style="--ar:1600/1000"><video src="media/wall.mp4" poster="media/wall.jpg" width="1600" height="1000" muted loop playsinline preload="none" data-autoplay aria-label="Sixteen head camera views of consecutive gripper rollouts in a grid, numbered in order; each darkens when its rollout ends."></video>
+        <div class="frame" style="--ar:1600/1000"><video src="media/wall.mp4" data-poster="media/wall.webp" width="1120" height="700" muted loop playsinline preload="none" data-autoplay aria-label="Sixteen head camera views of consecutive gripper rollouts in a grid, numbered in order; each darkens when its rollout ends."></video>
           <ol class="seq" aria-hidden="true">
           <li class="fwd"><span>1</span></li>
           <li class="rev"><span>2</span></li>

@@ -34,3 +34,17 @@ for (const v of videos) {
   if (still) v.controls = true;
   else onScreen.observe(v);
 }
+
+// The stills of the videos further down (data-poster) load once a video is within one screen height
+// of view, so they do not compete with the hero video and its still when the page loads.
+const near = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.poster = target.dataset.poster;
+      near.unobserve(target);
+    }
+  },
+  { rootMargin: '0px 0px 100% 0px' },
+);
+for (const v of document.querySelectorAll('video[data-poster]')) near.observe(v);
