@@ -329,6 +329,7 @@ function ensureEngine() {
     noGrab(e.runtime.scene);
     pressSlack(controls.domElement);
     oneUpdatePerFrame(controls);
+    steadyHold(controls);
     engine = e;
     return e;
   })();
@@ -408,6 +409,31 @@ function oneUpdatePerFrame(controls) {
       }
     };
   }
+}
+
+// A hand resting on a held button moves the pointer back and forth by a pixel or two, and once a drag has started
+// each pixel turns the view by about 0.66°, so the floor and the feet shook for as long as the button was held. The
+// view follows the pointer only once it is more than TREMOR pixels from where the view last followed it, and then
+// trails it by TREMOR pixels: a drag turns the view as before, and a trembling hold leaves it still.
+const TREMOR = 3;
+function steadyHold(controls) {
+  const followed = { x: 0, y: 0 };
+  const down = controls._handleMouseDownRotate.bind(controls);
+  const move = controls._handleMouseMoveRotate.bind(controls);
+  controls._handleMouseDownRotate = (e) => {
+    followed.x = e.clientX;
+    followed.y = e.clientY;
+    down(e);
+  };
+  controls._handleMouseMoveRotate = (e) => {
+    const dx = e.clientX - followed.x;
+    const dy = e.clientY - followed.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= TREMOR) return;
+    followed.x += (dx * (d - TREMOR)) / d;
+    followed.y += (dy * (d - TREMOR)) / d;
+    move({ clientX: followed.x, clientY: followed.y });
+  };
 }
 
 function showStations(list) {
