@@ -325,16 +325,23 @@ function ensureEngine() {
     controls.enablePan = false;
     if (matchMedia('(pointer: coarse)').matches) controls.enabled = false; // a touch drag scrolls the page
     e.camera.setTracking(false);
+    ctx.camera.near = NEAR; // activate() calls engine.camera.set, which updates the projection
     whiteStage(e.runtime.scene);
     noGrab(e.runtime.scene);
     pressSlack(controls.domElement);
     oneUpdatePerFrame(controls);
-    steadyHold(controls);
     engine = e;
     return e;
   })();
   return enginePromise;
 }
+
+// The engine's camera sees from 1 mm to 1000 m. With that range the depth buffer cannot separate the floor (a 360 m
+// square of two triangles) from the soles and table legs that stand on it, so as the view turned, the floor hid the
+// bottom of each sole by up to 11 device pixels and showed it again a frame later: the feet and the floor shook while
+// the view moved, and for the second it takes to slow down after a release. The camera orbits 2.45 to 2.55 m from
+// the robots, and nothing drawn comes closer than 0.5 m, so a near limit of 0.25 m costs nothing and fixes the depth.
+const NEAR = 0.25; // m
 
 // A white stage: the floor lit from within so only the shadows darken it, on a white background,
 // so the floor has no visible edge against the sky (the engine does not read material emission).
@@ -409,31 +416,6 @@ function oneUpdatePerFrame(controls) {
       }
     };
   }
-}
-
-// A hand resting on a held button moves the pointer back and forth by a pixel or two, and once a drag has started
-// each pixel turns the view by about 0.66°, so the floor and the feet shook for as long as the button was held. The
-// view follows the pointer only once it is more than TREMOR pixels from where the view last followed it, and then
-// trails it by TREMOR pixels: a drag turns the view as before, and a trembling hold leaves it still.
-const TREMOR = 3;
-function steadyHold(controls) {
-  const followed = { x: 0, y: 0 };
-  const down = controls._handleMouseDownRotate.bind(controls);
-  const move = controls._handleMouseMoveRotate.bind(controls);
-  controls._handleMouseDownRotate = (e) => {
-    followed.x = e.clientX;
-    followed.y = e.clientY;
-    down(e);
-  };
-  controls._handleMouseMoveRotate = (e) => {
-    const dx = e.clientX - followed.x;
-    const dy = e.clientY - followed.y;
-    const d = Math.hypot(dx, dy);
-    if (d <= TREMOR) return;
-    followed.x += (dx * (d - TREMOR)) / d;
-    followed.y += (dy * (d - TREMOR)) / d;
-    move({ clientX: followed.x, clientY: followed.y });
-  };
 }
 
 function showStations(list) {
