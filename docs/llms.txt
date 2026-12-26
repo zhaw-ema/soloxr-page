@@ -1,6 +1,6 @@
 # SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection
 
-> SoloXR is an open-source, onboard pipeline with which a single operator collects robot demonstrations on a Unitree G1 humanoid from an XR headset, with no second operator at a keyboard. Teleoperation commands come from the headset (controller buttons, or head gestures under hand tracking), a fixed head reference with relative wrists lets the operator look around and pause without moving the arms, and after every episode a collision-aware reset plans both arms back to a fixed ready pose around the table and the robot's own body. Against Unitree's stock XR-Teleoperate it collects data 2.1 times faster with 4.3 times less person-time and 3.3 times less storage, and its resets were collision-free across all 900 real-world episodes. Paper by Matteo Calabria, Marvin Lichtsteiner, Hao Zhu and Jorge Peña-Queralta (Centre for Artificial Intelligence, ZHAW, and SteelcoBelimed AG, Switzerland), 2026.
+> SoloXR is an open-source, onboard pipeline with which a single operator collects robot demonstrations on a Unitree G1 humanoid from an XR headset, with no second operator at a keyboard. Teleoperation commands come from the headset (controller buttons, or head gestures under hand tracking), a fixed head reference with relative wrists lets the operator look around and pause without moving the arms, and after every episode a collision-aware reset plans both arms back to a fixed ready pose around the table and the robot's own body. Against Unitree's stock XR-Teleoperate it collects data 2.1 times faster with 4.3 times less person-time and 3.3 times less storage, and its resets were collision-free across all 900 real-world episodes. Paper by Matteo Calabria, Marvin Lichtsteiner, Hao Zhu and Jorge Peña Queralta (Centre for Artificial Intelligence, ZHAW, and SteelcoBelimed AG, Switzerland), 2026.
 
 ## Paper
 
@@ -51,7 +51,7 @@ If you use SoloXR, compare against it, or build on it, please cite the paper:
 ```bibtex
 @misc{calabria2026soloxr,
   title  = {{SoloXR}: Streamlined {XR} Teleoperation for Humanoid Data Collection},
-  author = {Calabria, Matteo and Lichtsteiner, Marvin and Zhu, Hao and Pe{\~n}a-Queralta, Jorge},
+  author = {Calabria, Matteo and Lichtsteiner, Marvin and Zhu, Hao and Pe{\~n}a Queralta, Jorge},
   year   = {2026},
   eprint = {2612.21978},
   archivePrefix = {arXiv}

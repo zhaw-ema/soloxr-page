@@ -1,6 +1,6 @@
 # SoloXR: Streamlined XR Teleoperation for Humanoid Data Collection
 
-Matteo Calabria, Marvin Lichtsteiner, Hao Zhu, Jorge Peña-Queralta
+Matteo Calabria, Marvin Lichtsteiner, Hao Zhu, Jorge Peña Queralta
 Centre for Artificial Intelligence (CAI), ZHAW, and SteelcoBelimed AG, Switzerland
 
 [Project page](https://zhaw-ema.github.io/soloxr-page/) · [Paper on arXiv](https://arxiv.org/abs/2612.21978)
@@ -14,7 +14,7 @@ If you use SoloXR, compare against it, or build on it, please cite the paper:
 ```bibtex
 @misc{calabria2026soloxr,
   title  = {{SoloXR}: Streamlined {XR} Teleoperation for Humanoid Data Collection},
-  author = {Calabria, Matteo and Lichtsteiner, Marvin and Zhu, Hao and Pe{\~n}a-Queralta, Jorge},
+  author = {Calabria, Matteo and Lichtsteiner, Marvin and Zhu, Hao and Pe{\~n}a Queralta, Jorge},
   year   = {2026},
   eprint = {2612.21978},
   archivePrefix = {arXiv}
