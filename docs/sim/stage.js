@@ -323,6 +323,7 @@ function ensureEngine() {
     const controls = e.runtime.controls;
     controls.enableZoom = false; // the wheel scrolls the page
     controls.enablePan = false;
+    controls.maxPolarAngle = Math.PI / 2; // the camera stays at or above the point it looks at (0.89 to 0.97 m), so above the tabletops (0.72 m) and never under the floor
     if (matchMedia('(pointer: coarse)').matches) controls.enabled = false; // a touch drag scrolls the page
     e.camera.setTracking(false);
     ctx.camera.near = NEAR; // activate() calls engine.camera.set, which updates the projection
@@ -482,21 +483,32 @@ function project(p, w, h) {
 // The frame sizes come from a ResizeObserver: reading them from the layout every frame would make the
 // browser lay out the page again right after the timeline updates.
 const frameSizes = new Map();
+// How far down from a frame's top its labels must stay: below the switch at the top of the stage where that switch
+// lies over the frame (wide layouts), otherwise just inside the frame. A robot close to the camera would otherwise
+// put its label over the switch, or cut off at the frame's edge.
+const LABEL_GAP = 6; // px
+const labelTops = new Map();
 const resized = new ResizeObserver((entries) => {
-  for (const e of entries) frameSizes.set(e.target, [e.contentRect.width, e.contentRect.height]);
+  for (const e of entries) {
+    frameSizes.set(e.target, [e.contentRect.width, e.contentRect.height]);
+    const hud = e.target.parentElement.querySelector(':scope > .hud.top');
+    const over = hud && getComputedStyle(hud).position === 'absolute';
+    labelTops.set(e.target, LABEL_GAP + (over ? hud.getBoundingClientRect().bottom - e.target.getBoundingClientRect().top : 0));
+  }
 });
 const torsoIds = {};
 function placeLabels(snippet) {
   const { mujoco, mjModel, mjData } = ctx;
   const [w, h] = frameSizes.get(snippet.frame) ?? [snippet.frame.clientWidth, snippet.frame.clientHeight];
   snippet.labels ??= [...snippet.frame.querySelectorAll('.tag[data-station]')];
+  const top = labelTops.get(snippet.frame) ?? LABEL_GAP;
   for (const tag of snippet.labels) {
     const s = tag.dataset.station;
     torsoIds[s] ??= mujoco.mj_name2id(mjModel, mujoco.mjtObj.mjOBJ_BODY.value, `${s}_torso_link`);
     const b = torsoIds[s];
     const at = project([mjData.xpos[3 * b], mjData.xpos[3 * b + 1], mjData.xpos[3 * b + 2] + LABEL_LIFT], w, h);
     if (tag.hidden !== !at) tag.hidden = !at;
-    if (at) tag.style.transform = `translate(${at[0]}px, ${at[1]}px) translate(-50%, -100%)`;
+    if (at) tag.style.transform = `translate(${at[0]}px, max(${at[1]}px, calc(${top}px + 100%))) translate(-50%, -100%)`;
   }
 }
 
