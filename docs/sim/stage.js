@@ -54,25 +54,68 @@ const setPressed = (button, on) => {
 
 // ---------------------------------------------------------------- data
 
-const json = (p) => fetch(here(p)).then((r) => r.json());
-const bytes = (p) => fetch(here(p)).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b));
+// GitHub Pages can stop sending a file partway: on 1 January 2027 the 4.2 MB scene stalled for over two
+// minutes while the next request for it took 0.7 s. A download that receives nothing for STALL_MS is dropped and
+// started again, up to TRIES times. A slow download that keeps receiving is never cut off.
+const STALL_MS = 15000;
+const TRIES = 3;
+async function download(p) {
+  for (let attempt = 1; ; attempt++) {
+    const abort = new AbortController();
+    let timer = setTimeout(() => abort.abort(), STALL_MS);
+    try {
+      const response = await fetch(here(p), { signal: abort.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const reader = response.body.getReader();
+      const parts = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        size += value.length;
+        clearTimeout(timer);
+        timer = setTimeout(() => abort.abort(), STALL_MS);
+      }
+      const out = new Uint8Array(size);
+      let at = 0;
+      for (const part of parts) {
+        out.set(part, at);
+        at += part.length;
+      }
+      return out;
+    } catch (err) {
+      if (attempt >= TRIES) throw new Error(`${p}: ${err.name === 'AbortError' ? 'stalled' : err.message}`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+const json = (p) => download(p).then((b) => JSON.parse(new TextDecoder().decode(b)));
+const bytes = download;
 let data = null;
-let fetchData = null; // starts the download of the replay data, once (from ensureEngine)
-const dataReady = new Promise((resolve) => {
-  fetchData = () => {
-    fetchData = () => {};
-    resolve(
-      Promise.all([
-        json('data/scene_info.json'),
-        json('data/comparison.json'),
-        json('data/soloxr_resets.json'),
-        json('data/phases.json'),
-        json('data/task.json'),
-        json('data/reset_moves.json'),
-      ]).then(([info, sessions, resets, phases, task, moves]) => (data = { ...prepare(info, sessions, resets, phases, task), moves })),
-    );
-  };
-});
+let dataLoaded;
+const dataReady = new Promise((resolve) => (dataLoaded = resolve)); // resolves once the replay data has loaded
+let dataPromise = null;
+function loadData() {
+  dataPromise ??= Promise.all([
+    json('data/scene_info.json'),
+    json('data/comparison.json'),
+    json('data/soloxr_resets.json'),
+    json('data/phases.json'),
+    json('data/task.json'),
+    json('data/reset_moves.json'),
+  ])
+    .then(([info, sessions, resets, phases, task, moves]) => {
+      data = { ...prepare(info, sessions, resets, phases, task), moves };
+      dataLoaded();
+    })
+    .catch((err) => {
+      dataPromise = null; // the next attempt downloads again
+      throw err;
+    });
+  return dataPromise;
+}
 
 function prepare(info, sessions, resets, phases, task) {
   const joints = info.joints.filter((n) => n.startsWith('stock_')).map((n) => n.slice('stock_'.length));
@@ -307,15 +350,24 @@ function matToQuat(m) {
   return q;
 }
 
+// The engine is created once; if a download fails, the next attempt reuses it. A failed module import stays failed
+// for its address, so a retry imports the engine under a new one.
+let engineCore = null;
+let imports = 0;
+function createOnce() {
+  engineCore ??= import(`./vendor/mjswan/mjswan.js${imports++ ? `?retry=${imports}` : ''}`)
+    .then(({ createEngine }) => createEngine(viewer))
+    .catch((err) => {
+      engineCore = null;
+      throw err;
+    });
+  return engineCore;
+}
+
 function ensureEngine() {
   enginePromise ??= (async () => {
-    fetchData();
     if (!viewer.parentElement) snippets[0].frame.prepend(viewer); // under the still: the renderer takes its size from the viewer
-    const [, scene, e] = await Promise.all([
-      dataReady,
-      bytes('data/scene.mjz'),
-      import('./vendor/mjswan/mjswan.js').then(({ createEngine }) => createEngine(viewer)),
-    ]);
+    const [, scene, e] = await Promise.all([loadData(), bytes('data/scene.mjz'), createOnce()]);
     await e.loadScene({ model: scene, modelFormat: 'mjz', controlDt: CONTROL_DT });
     e.pause(); // the page poses the robots itself (setPose), so the physics never steps
     e.runtime.renderer.setAnimationLoop(null); // the page draws its own frames (drawFrame), only while a snippet is in view
@@ -333,8 +385,24 @@ function ensureEngine() {
     oneUpdatePerFrame(controls);
     engine = e;
     return e;
-  })();
+  })().catch((err) => {
+    enginePromise = null; // the next snippet that comes into view tries again
+    throw err;
+  });
   return enginePromise;
+}
+
+// If the simulator cannot load, the still stays and says so.
+function loadFailed(snippet, failed) {
+  let note = snippet.frame.querySelector('.load-failed');
+  if (failed && !note) {
+    note = document.createElement('p');
+    note.className = 'load-failed';
+    note.setAttribute('role', 'status');
+    note.textContent = 'The simulator could not load. Reload the page to try again.';
+    snippet.frame.append(note);
+  }
+  if (!failed) note?.remove();
 }
 
 // The engine's camera sees from 1 mm to 1000 m. With that range the depth buffer cannot separate the floor (a 360 m
@@ -459,8 +527,18 @@ async function activate(snippet) {
   snippet.frame.prepend(viewer);
   const pendingFor = snippet;
   pending = snippet;
-  await ensureEngine();
+  try {
+    await ensureEngine();
+  } catch (err) {
+    console.error('SoloXR simulator:', err);
+    if (pending === pendingFor) {
+      pending = null;
+      loadFailed(snippet, true);
+    }
+    return;
+  }
   if (pending !== pendingFor) return;
+  loadFailed(snippet, false);
   showStations(snippet.stations);
   snippet.enter?.();
   setPose(snippet.step(0)); // the first frame drawn shows this snippet's pose, not the previous one's
@@ -852,7 +930,7 @@ const near = new IntersectionObserver(
   (entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     near.disconnect();
-    ensureEngine();
+    ensureEngine().catch(() => {}); // a snippet that comes into view tries again and reports the failure
   },
   { rootMargin: '0px 0px 100% 0px' },
 );
